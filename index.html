@@ -2,214 +2,608 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Yann Couvreur | Dubai Mall</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no">
+<title>Yann Couvreur Dubai Mall</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#151515;font-family:Arial}
-#game{position:fixed;inset:0}
-#ui{position:fixed;inset:0;pointer-events:none}
-#brand{
- position:absolute;top:18px;left:50%;transform:translateX(-50%);
- color:white;background:#171717dd;padding:12px 20px;
- letter-spacing:2px;font-size:12px;white-space:nowrap
+body{margin:0;overflow:hidden;background:#171717;font-family:Arial}
+canvas{display:block}
+
+#top{
+position:fixed;top:15px;left:50%;
+transform:translateX(-50%);
+background:#171717dd;color:white;
+padding:12px 18px;letter-spacing:2px;
+font-size:12px;white-space:nowrap;
+border:1px solid #ffffff30;
+z-index:5
 }
-#controls{position:absolute;bottom:25px;left:20px;right:20px;
- display:flex;justify-content:space-between;align-items:end}
-.pad{display:grid;grid-template-columns:55px 55px 55px;gap:5px;pointer-events:auto}
-.btn{
- width:55px;height:55px;border:1px solid #ffffff55;
- background:#111a;color:white;border-radius:12px;font-size:20px;
- display:grid;place-items:center;touch-action:none
+
+#controls{
+position:fixed;bottom:20px;left:15px;right:15px;
+display:flex;justify-content:space-between;
+align-items:end;z-index:5;pointer-events:none
 }
-#move{grid-column:2}
-#look{font-size:12px;color:white;background:#111a;padding:15px;border-radius:12px}
-#order{
- pointer-events:auto;background:#a87945;color:white;border:0;
- padding:15px 22px;border-radius:10px;font-weight:bold
+
+#joystick{
+width:145px;height:145px;
+position:relative;pointer-events:auto;
+touch-action:none;
 }
+
+#base{
+width:125px;height:125px;border-radius:50%;
+background:#ffffff20;border:2px solid #ffffff60;
+position:absolute;left:10px;top:10px;
+}
+
+#stick{
+width:52px;height:52px;border-radius:50%;
+background:#eee;border:2px solid #aaa;
+position:absolute;left:46px;top:46px;
+}
+
+#menuButton{
+pointer-events:auto;
+background:#a52c2c;color:white;
+border:0;padding:17px 23px;
+border-radius:10px;font-weight:bold;
+font-size:13px
+}
+
 #menu{
- display:none;position:absolute;inset:15% 8%;background:#f5eee2;
- color:#222;padding:25px;border-radius:15px;pointer-events:auto;
- text-align:center;overflow:auto
+display:none;position:fixed;
+inset:10% 7%;z-index:10;
+background:#f5eee3;color:#28221d;
+border-radius:14px;padding:24px;
+overflow:auto;text-align:center
 }
-#menu h2{font-family:Georgia}
-.item{padding:13px;border-bottom:1px solid #ccc}
-#close{padding:12px 25px;background:#222;color:white;border:0;margin-top:15px}
-#hint{position:absolute;bottom:120px;left:50%;transform:translateX(-50%);
- color:white;background:#0009;padding:10px 15px;border-radius:8px;
- font-size:12px;white-space:nowrap}
+
+#menu h1{font-family:Georgia}
+.product{
+padding:16px;border-bottom:1px solid #ccc;
+display:flex;justify-content:space-between;
+align-items:center;gap:10px
+}
+
+.product button{
+background:#a52c2c;color:white;
+border:0;padding:10px 15px;border-radius:6px
+}
+
+#close{
+margin-top:20px;padding:12px 25px;
+background:#222;color:white;border:0
+}
+
+#message{
+position:fixed;top:75px;left:50%;
+transform:translateX(-50%);
+background:#111d;color:white;
+padding:10px 15px;border-radius:8px;
+font-size:12px;z-index:5;
+white-space:nowrap
+}
 </style>
 </head>
+
 <body>
-<div id="game"></div>
-<div id="ui">
- <div id="brand">YANN COUVREUR · DUBAI MALL</div>
- <div id="hint">Use the controls to explore the café</div>
- <div id="controls">
-  <div class="pad">
-   <button class="btn" id="left">←</button>
-   <button class="btn" id="move">↑</button>
-   <button class="btn" id="right">→</button>
-   <button class="btn" id="back">↓</button>
-  </div>
-  <button id="order">MENU ☕</button>
+
+<div id="top">YANN COUVREUR · DUBAI MALL</div>
+<div id="message">Explore the pâtisserie</div>
+
+<div id="controls">
+ <div id="joystick">
+  <div id="base"></div>
+  <div id="stick"></div>
  </div>
- <div id="menu">
-  <h2>Yann Couvreur</h2>
-  <p>COFFEE & PATISSERIE</p>
-  <div class="item">Espresso — AED 18</div>
-  <div class="item">Cappuccino — AED 25</div>
-  <div class="item">Latte — AED 27</div>
-  <div class="item">Hot Chocolate — AED 28</div>
-  <div class="item">French Pastries — AED 32</div>
-  <button id="close">CLOSE</button>
- </div>
+ <button id="menuButton">MENU ☕</button>
 </div>
+
+<div id="menu">
+<h1>Yann Couvreur</h1>
+<p>FRENCH PÂTISSERIE</p>
+
+<div class="product">
+<span>Espresso</span>
+<button onclick="order('Espresso')">ORDER</button>
+</div>
+
+<div class="product">
+<span>Cappuccino</span>
+<button onclick="order('Cappuccino')">ORDER</button>
+</div>
+
+<div class="product">
+<span>Latte</span>
+<button onclick="order('Latte')">ORDER</button>
+</div>
+
+<div class="product">
+<span>Hot Chocolate</span>
+<button onclick="order('Hot Chocolate')">ORDER</button>
+</div>
+
+<div class="product">
+<span>French Pastry</span>
+<button onclick="order('French Pastry')">ORDER</button>
+</div>
+
+<button id="close">CLOSE</button>
+</div>
+
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0xb9b0a3);
-scene.fog=new THREE.Fog(0xb9b0a3,15,35);
-const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);
+
+scene.background=new THREE.Color(0xb9b4ac);
+scene.fog=new THREE.Fog(0xb9b4ac,18,35);
+
+const camera=new THREE.PerspectiveCamera(
+75,innerWidth/innerHeight,.1,100
+);
+
 camera.position.set(0,1.65,7);
-const renderer=new THREE.WebGLRenderer({antialias:true});
+
+const renderer=new THREE.WebGLRenderer({
+antialias:true
+});
+
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-document.getElementById('game').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x76604b,2));
-const light=new THREE.DirectionalLight(0xffe3bd,2.5);
-light.position.set(4,8,5);
-light.castShadow=true;
-scene.add(light);
-function material(color,roughness=.8){
- return new THREE.MeshStandardMaterial({color,roughness});
+
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(
+0xffffff,0x655044,2
+));
+
+const sun=new THREE.DirectionalLight(
+0xffe2bd,3
+);
+
+sun.position.set(4,8,6);
+sun.castShadow=true;
+scene.add(sun);
+
+const warm=new THREE.PointLight(
+0xffd8a0,2,14
+);
+
+warm.position.set(0,3.5,-3);
+scene.add(warm);
+
+function mat(color,roughness=.7){
+return new THREE.MeshStandardMaterial({
+color,roughness
+});
 }
+
 function box(x,y,z,w,h,d,color){
- const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material(color));
- m.position.set(x,y,z);
- m.castShadow=true;m.receiveShadow=true;
- scene.add(m);return m;
+const mesh=new THREE.Mesh(
+new THREE.BoxGeometry(w,h,d),
+mat(color)
+);
+
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+mesh.receiveShadow=true;
+scene.add(mesh);
+
+return mesh;
 }
-function cylinder(x,y,z,r,h,color){
- const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,32),material(color));
- m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m;
+
+function cylinder(x,y,z,r1,r2,h,color){
+const mesh=new THREE.Mesh(
+new THREE.CylinderGeometry(r1,r2,h,32),
+mat(color)
+);
+
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+scene.add(mesh);
+
+return mesh;
 }
-// Floor
-box(0,-.12,0,18,.2,18,0xd5c9b7);
-// Walls
-box(0,2.5,-8,18,5,.2,0xe7ded0);
-box(-9,2.5,0,.2,5,16,0xe7ded0);
-box(9,2.5,0,.2,5,16,0xe7ded0);
-// Ceiling
-box(0,5,0,18,.2,18,0xeee9df);
-// Red and white brand canopy
-for(let i=0;i<9;i++){
- box(-3.6+i*.9,3.9,-5.7,.45,.12,2.3,
- i%2===0?0x9c2925:0xf5eee4);
+
+function textLabel(text,x,y,z,size,color){
+const canvas=document.createElement('canvas');
+canvas.width=1024;
+canvas.height=256;
+
+const ctx=canvas.getContext('2d');
+ctx.fillStyle='#ffffff';
+ctx.fillRect(0,0,1024,256);
+
+ctx.fillStyle=color;
+ctx.font='bold 90px Georgia';
+ctx.textAlign='center';
+ctx.textBaseline='middle';
+ctx.fillText(text,512,128);
+
+const texture=new THREE.CanvasTexture(canvas);
+
+const mesh=new THREE.Mesh(
+new THREE.PlaneGeometry(size,size*.25),
+new THREE.MeshBasicMaterial({
+map:texture,transparent:true
+})
+);
+
+mesh.position.set(x,y,z);
+scene.add(mesh);
+return mesh;
 }
-// Main counter
-box(0,1,-4.5,7,.15,1.5,0x44352d);
-box(0,1.5,-4.5,7,.9,1.5,0xeee4d5);
-box(0,2,-4.5,7,.12,1.5,0x594435);
-// Display glass
-box(0,2.2,-3.9,6,.55,.08,0x9faaa9);
-// Pastry display
-for(let i=0;i<5;i++){
- const cake= new THREE.Mesh(
-  new THREE.CylinderGeometry(.22,.25,.16,32),
-  material(i%2?0xd6a15e:0x75452c)
- );
- cake.position.set(-2.4+i*1.2,2.1,-4.25);
- scene.add(cake);
+
+// FLOOR
+
+box(0,-.15,0,18,.3,18,0xd8d0c4);
+
+// BACK WALL
+
+box(0,2.5,-8,18,5,.3,0xe9e1d6);
+
+// SIDE WALLS
+
+box(-9,2.5,0,.3,5,16,0xe5ddd1);
+box(9,2.5,0,.3,5,16,0xe5ddd1);
+
+// CEILING
+
+box(0,5,0,18,.2,18,0xeeeae3);
+
+// DECORATIVE WALL PANELS
+
+for(let i=0;i<7;i++){
+box(-6+i*2,2.5,-7.75,.035,4,.03,0xb7a999);
 }
-// Coffee machine
-box(2,2.35,-5.15,1.5,.6,.65,0x252525);
-box(2,2.7,-5.15,1.4,.12,.55,0x777777);
-// Tables and chairs
-function table(x,z){
- cylinder(x,.85,z,.65,.12,0x49352a);
- cylinder(x,.42,z,.09,.8,0x272727);
- for(let i=0;i<3;i++){
-  const a=i*Math.PI*2/3;
-  const cx=x+Math.cos(a)*1.05;
-  const cz=z+Math.sin(a)*1.05;
-  box(cx,.55,cz,.55,.12,.55,0x9d2925);
-  box(cx,.85,cz-.2,.55,.65,.12,0x9d2925);
-  cylinder(cx,.08,cz,.05,.16,0x272727);
- }
+
+// BRAND CANOPY
+
+box(0,3.75,-4.7,7.5,.22,2.7,0xf7f1e8);
+
+for(let i=0;i<15;i++){
+box(
+-3.5+i*.5,
+3.88,
+-4.7,
+.24,.06,2.65,
+i%2===0?0x9c2428:0xffffff
+);
 }
-table(-5,-1);
-table(5,-1);
-table(-5,3);
-table(5,3);
-// Decorative lights
+
+// CANOPY SUPPORTS
+
+box(-3.7,2.9,-4.7,.12,1.7,.12,0x9c2428);
+box(3.7,2.9,-4.7,.12,1.7,.12,0x9c2428);
+
+// MAIN COUNTER
+
+box(0,.85,-4.8,7.2,.15,1.8,0x4a352b);
+box(0,1.4,-4.8,7.1,1,1.8,0xe8dfd2);
+
+box(0,1.95,-4.8,7.2,.12,1.9,0x4c382b);
+
+// COUNTER FRONT DETAILS
+
+for(let i=0;i<14;i++){
+box(
+-3.2+i*.49,
+1.35,
+-3.88,
+.025,.75,.025,
+0xb8a38c
+);
+}
+
+// GLASS DISPLAY
+
+const glass=new THREE.MeshStandardMaterial({
+color:0xbacbd0,
+transparent:true,
+opacity:.22,
+roughness:.1
+});
+
+const display=new THREE.Mesh(
+new THREE.BoxGeometry(5.8,.65,.7),
+glass
+);
+
+display.position.set(0,2.35,-4.25);
+scene.add(display);
+
+// PASTRIES
+
+const pastryColors=[
+0x9a542f,
+0xd8a65b,
+0x663b27,
+0xf1d6aa,
+0x9c5a39,
+0xd4a15d
+];
+
+for(let i=0;i<6;i++){
+
+const cake=cylinder(
+-2.3+i*.92,
+2.08,
+-4.28,
+.25,.25,.22,
+pastryColors[i]
+);
+
+const cream=cylinder(
+-2.3+i*.92,
+2.22,
+-4.28,
+.15,.17,.08,
+0xf0d8b5
+);
+
+}
+
+// COFFEE MACHINE
+
+box(2.1,2.4,-5.3,1.5,.7,.8,0x292929);
+box(2.1,2.78,-5.3,1.35,.1,.65,0xaaa9a6);
+
+for(let i=0;i<3;i++){
+cylinder(
+1.65+i*.42,
+2.05,
+-5.05,
+.07,.07,.2,
+0x222222
+);
+}
+
+// COFFEE CUPS
+
+for(let i=0;i<3;i++){
+cylinder(
+3+i*.35,
+2.12,
+-4.8,
+.11,.1,.2,
+0xf4eee5
+);
+}
+
+// BRAND SIGN
+
+textLabel(
+"YANN COUVREUR",
+0,3.15,-7.78,5.2,"#9c2428"
+);
+
+// SIDE DISPLAY SHELVES
+
+for(let i=0;i<3;i++){
+box(-6,1+i*.8,-5,.8,.08,1.1,0x735541);
+}
+
+for(let i=0;i<3;i++){
+cylinder(
+-6,1.15+i*.8,-5,
+.17,.17,.12,
+0xb77c43
+);
+}
+
+// WALL LIGHTS
+
 for(let x=-6;x<=6;x+=3){
- const bulb=new THREE.PointLight(0xffd9a6,1.5,5);
- bulb.position.set(x,4.5,-1);
- scene.add(bulb);
+const lamp=new THREE.PointLight(
+0xffd9ae,1.2,5
+);
+
+lamp.position.set(x,4,-2);
+scene.add(lamp);
 }
-// Movement
-const keys={};
-const speed=.075;
-function hold(id,key){
- const el=document.getElementById(id);
- el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});
- ['pointerup','pointercancel','pointerleave'].forEach(ev=>
- el.addEventListener(ev,()=>keys[key]=false));
-}
-hold('move','forward');
-hold('back','back');
-hold('left','left');
-hold('right','right');
-// Touch look
-let touchX=null,touchY=null;
-renderer.domElement.addEventListener('touchstart',e=>{
- if(e.touches.length){
-  touchX=e.touches[0].clientX;
-  touchY=e.touches[0].clientY;
- }
-},{passive:true});
-renderer.domElement.addEventListener('touchmove',e=>{
- if(touchX===null)return;
- const t=e.touches[0];
- camera.rotation.y-=(t.clientX-touchX)*.004;
- camera.rotation.x-=(t.clientY-touchY)*.003;
- camera.rotation.x=Math.max(-1,Math.min(1,camera.rotation.x));
- touchX=t.clientX;touchY=t.clientY;
-},{passive:true});
-renderer.domElement.addEventListener('touchend',()=>{
- touchX=null;touchY=null;
+
+// WALKABLE AREA
+
+const obstacles=[];
+
+obstacles.push({
+minX:-3.7,maxX:3.7,minZ:-5.8,maxZ:-3.8
 });
-document.getElementById('order').onclick=()=>{
- document.getElementById('menu').style.display='block';
+
+let yaw=0;
+let pitch=0;
+
+let moving=false;
+let joystickX=0;
+let joystickY=0;
+
+const joy=document.getElementById('joystick');
+const stick=document.getElementById('stick');
+
+function updateJoystick(e){
+
+const r=joy.getBoundingClientRect();
+
+const cx=r.left+r.width/2;
+const cy=r.top+r.height/2;
+
+let dx=e.clientX-cx;
+let dy=e.clientY-cy;
+
+const max=42;
+const length=Math.sqrt(dx*dx+dy*dy);
+
+if(length>max){
+dx=dx/length*max;
+dy=dy/length*max;
+}
+
+joystickX=dx/max;
+joystickY=dy/max;
+
+stick.style.transform=
+`translate(${dx}px,${dy}px)`;
+
+}
+
+joy.addEventListener('pointerdown',e=>{
+moving=true;
+joy.setPointerCapture(e.pointerId);
+updateJoystick(e);
+});
+
+joy.addEventListener('pointermove',e=>{
+if(moving)updateJoystick(e);
+});
+
+function stopJoystick(){
+moving=false;
+joystickX=0;
+joystickY=0;
+stick.style.transform='translate(0,0)';
+}
+
+joy.addEventListener('pointerup',stopJoystick);
+joy.addEventListener('pointercancel',stopJoystick);
+
+// CAMERA LOOK
+
+let lookActive=false;
+let lastX=0;
+let lastY=0;
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+lookActive=true;
+lastX=e.clientX;
+lastY=e.clientY;
+});
+
+renderer.domElement.addEventListener('pointermove',e=>{
+
+if(!lookActive)return;
+
+const dx=e.clientX-lastX;
+const dy=e.clientY-lastY;
+
+yaw-=dx*.004;
+pitch-=dy*.003;
+
+pitch=THREE.MathUtils.clamp(
+pitch,-.9,.9
+);
+
+lastX=e.clientX;
+lastY=e.clientY;
+
+});
+
+window.addEventListener('pointerup',()=>{
+lookActive=false;
+});
+
+// MENU
+
+document.getElementById('menuButton').onclick=()=>{
+document.getElementById('menu').style.display='block';
 };
+
 document.getElementById('close').onclick=()=>{
- document.getElementById('menu').style.display='none';
+document.getElementById('menu').style.display='none';
 };
+
+window.order=function(name){
+
+document.getElementById('menu').style.display='none';
+
+document.getElementById('message').textContent=
+'Your selection: '+name;
+
+};
+
+// MOVEMENT
+
+const clock=new THREE.Clock();
+
 function animate(){
- requestAnimationFrame(animate);
- const direction=new THREE.Vector3();
- camera.getWorldDirection(direction);
- direction.y=0;direction.normalize();
- const right=new THREE.Vector3().crossVectors(direction,new THREE.Vector3(0,1,0)).normalize();
- if(keys.forward)camera.position.addScaledVector(direction,speed);
- if(keys.back)camera.position.addScaledVector(direction,-speed);
- if(keys.left)camera.position.addScaledVector(right,-speed);
- if(keys.right)camera.position.addScaledVector(right,speed);
- camera.position.x=THREE.MathUtils.clamp(camera.position.x,-8,8);
- camera.position.z=THREE.MathUtils.clamp(camera.position.z,-7,7);
- camera.position.y=1.65;
- renderer.render(scene,camera);
+
+requestAnimationFrame(animate);
+
+const dt=Math.min(clock.getDelta(),.04);
+
+camera.rotation.order='YXZ';
+camera.rotation.y=yaw;
+camera.rotation.x=pitch;
+
+const forward=new THREE.Vector3(
+-Math.sin(yaw),0,-Math.cos(yaw)
+);
+
+const right=new THREE.Vector3(
+Math.cos(yaw),0,-Math.sin(yaw)
+);
+
+const move=new THREE.Vector3();
+
+move.addScaledVector(forward,-joystickY);
+move.addScaledVector(right,joystickX);
+
+if(move.length()>1)move.normalize();
+
+const next=camera.position.clone();
+
+next.addScaledVector(move,dt*3);
+
+next.x=THREE.MathUtils.clamp(next.x,-8,8);
+next.z=THREE.MathUtils.clamp(next.z,-7.5,7.5);
+
+let blocked=false;
+
+for(const o of obstacles){
+
+if(
+next.x>o.minX-.35 &&
+next.x<o.maxX+.35 &&
+next.z>o.minZ-.35 &&
+next.z<o.maxZ+.35
+){
+blocked=true;
 }
+
+}
+
+if(!blocked){
+camera.position.x=next.x;
+camera.position.z=next.z;
+}
+
+camera.position.y=1.65;
+
+renderer.render(scene,camera);
+
+}
+
 animate();
-addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;
- camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight);
+
+window.addEventListener('resize',()=>{
+
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+
+renderer.setSize(innerWidth,innerHeight);
+
 });
+
 </script>
 </body>
 </html>
